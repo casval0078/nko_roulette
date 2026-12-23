@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>○んこルーレット</title>
+<style>
+:root{--bg:#10131d;--panel:#1b2130;--gold:#ffd56a;--pink:#ff668d;--ink:#f7f8fc;--muted:#aab2c5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#343b58 0,#171b29 42%,#0d1018 100%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;display:grid;place-items:center;padding:22px}
+.app{width:min(100%,680px)}header{text-align:center;margin-bottom:22px}h1{font-size:clamp(28px,6vw,46px);margin:0;color:var(--gold);letter-spacing:.04em;text-shadow:0 3px 20px #ffd56a44}.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.machine{background:linear-gradient(145deg,#2a3145,#171c2a);border:1px solid #ffffff20;border-radius:26px;padding:clamp(18px,5vw,34px);box-shadow:0 24px 70px #0008,inset 0 1px #ffffff18}
+.display{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,28px);padding:22px 12px 15px}
+.reel-frame{width:clamp(112px,30vw,190px);height:clamp(130px,34vw,210px);background:linear-gradient(#e9edf5,#fff 18%,#e5e9f1 50%,#fff 82%,#d8deea);border-radius:16px;border:5px solid #b78c36;box-shadow:0 0 0 3px #59451f,0 10px 24px #0008,inset 0 0 18px #77809a66;display:grid;place-items:center;overflow:hidden;position:relative}
+.reel-frame:before,.reel-frame:after{content:"";position:absolute;left:0;right:0;height:2px;background:#aab1c0aa;z-index:2}.reel-frame:before{top:14%}.reel-frame:after{bottom:14%}
+.reel{font-size:clamp(68px,19vw,116px);font-weight:900;color:#171b27;line-height:1;transform:translateY(0);text-shadow:0 2px #fff;user-select:none}
+.reel.spinning{filter:blur(1.8px)}
+.suffix{font-size:clamp(42px,12vw,76px);font-weight:900;letter-spacing:.03em;text-shadow:0 4px 18px #0008}
+.result-label{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.18em;margin-top:3px}
+.controls{display:flex;gap:12px;justify-content:center;margin:20px 0 8px}
+button{border:0;border-radius:14px;padding:15px 25px;font-size:17px;font-weight:850;letter-spacing:.08em;cursor:pointer;transition:transform .12s,filter .12s;min-width:130px}
+button:active{transform:translateY(2px);filter:brightness(.9)}button:disabled{opacity:.4;cursor:not-allowed}
+.start{background:linear-gradient(#ffe79b,#e6ad37);color:#33250a;box-shadow:0 5px 0 #95671e}.stop{background:linear-gradient(#ff9bb1,#e84c70);color:#3c0715;box-shadow:0 5px 0 #92223e}
+.status{text-align:center;min-height:24px;color:var(--gold);font-size:14px;margin-top:12px}
+.mission{margin-top:18px;background:#121724;border:1px solid #ffffff1c;border-radius:20px;padding:20px;display:none}
+.mission.show{display:block;animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mission h2{margin:0 0 8px;color:var(--pink);font-size:21px}.mission p{margin:5px 0 13px;color:#d5daE5;line-height:1.65}
+.timer{font-size:clamp(34px,9vw,52px);font-variant-numeric:tabular-nums;font-weight:900;text-align:center;color:var(--gold);letter-spacing:.04em;margin:8px 0}
+.timer.urgent{color:#ff5d75;animation:pulse .7s infinite alternate}@keyframes pulse{to{opacity:.55}}
+.photo-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.photo-actions label,.photo-actions button{flex:1;min-width:145px;text-align:center;padding:12px;border-radius:12px;background:#30394f;color:white;font-size:14px;font-weight:750;cursor:pointer}
+input[type=file]{display:none}.preview{display:none;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:12px auto;border:1px solid #ffffff33}.preview.visible{display:block}
+.xbtn{width:100%;background:#f4f5f7;color:#111827;box-shadow:0 4px 0 #9ca3af;margin-top:8px}.xbtn:disabled{opacity:.4}
+.note{font-size:11px!important;color:#929caf!important;margin-top:10px!important}
+footer{text-align:center;color:#7f899e;font-size:11px;margin-top:16px}
+.flash{animation:flash .5s ease-out}@keyframes flash{0%{box-shadow:0 0 0 0 #ffd56a00}35%{box-shadow:0 0 45px 12px #ffd56a99}100%{box-shadow:0 0 0 0 #ffd56a00}}
+@media(max-width:420px){.controls button{min-width:0;flex:1;padding:14px 10px}.machine{padding:16px}.display{padding-top:18px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>○んこルーレット</h1><div class="sub">運命の一文字を、その目で確かめろ。</div></header>
+<section class="machine" id="machine">
+ <div class="display">
+  <div class="reel-frame"><div class="reel" id="reel">？</div></div>
+  <div class="suffix">んこ</div>
+ </div>
+ <div class="result-label">YOUR DESTINY</div>
+ <div class="controls">
+  <button class="start" id="start">▶ START</button>
+  <button class="stop" id="stop" disabled>■ STOP</button>
+ </div>
+ <div class="status" id="status" aria-live="polite">STARTを押して運命を回そう！</div>
+ <div class="status" id="stats">通算成績：挑戦 0回 ｜ 達成 0回 ｜ 達成率 0%</div>
+</section>
+<section class="mission" id="mission">
+ <h2>📸 ５分以内ミッション発生！</h2>
+ <p>完成した言葉にまつわる写真を、今すぐ撮るか写真フォルダから探そう。制限時間内に証拠写真を用意して、Xに投稿だ！</p>
+ <div class="timer" id="timer">05:00</div>
+ <div class="photo-actions">
+  <label for="camera">📷 写真を撮る</label>
+  <label for="gallery">🖼 写真フォルダから選ぶ</label>
+  <input id="camera" type="file" accept="image/*" capture="environment">
+  <input id="gallery" type="file" accept="image/*">
+ </div>
+ <img class="preview" id="preview" alt="選択した写真のプレビュー">
+ <button class="xbtn" id="post" disabled>𝕏　Xで投稿する</button>
+ <p class="note">※写真を選んだだけでは達成になりません。Xの投稿画面を開いたら、写真を選んで投稿してね！</p>
+</section>
+<footer>※「ん」は抽選対象外。ひらがな（小文字・濁音・半濁音を含む）から抽選。</footer>
+</main>
+<script>
+(() => {
+ const chars=["あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわを","ぁぃぅぇぉゃゅょっゎ","がぎぐげござじずぜぞだぢづでどばびぶべぼ","ぱぴぷぺぽ","ゐゑ"].flatMap(s=>[...s]);
+ const reel=document.getElementById('reel'),start=document.getElementById('start'),stop=document.getElementById('stop'),status=document.getElementById('status'),statsEl=document.getElementById('stats'),mission=document.getElementById('mission'),timerEl=document.getElementById('timer'),preview=document.getElementById('preview'),post=document.getElementById('post'),machine=document.getElementById('machine');
+ const KEY='unkoRouletteStatsV1'; let stats=JSON.parse(localStorage.getItem(KEY)||'{"attempts":0,"successes":0,"unlockAt":0}'); let spinning=false,spinTimer=null,finishTimer=null,countdown=null,current='',selectedFile=null,deadline=0;
+ const pick=()=>chars[Math.floor(Math.random()*chars.length)];
+ function save(){localStorage.setItem(KEY,JSON.stringify(stats));}
+ function renderStats(){const rate=stats.attempts?Math.round(stats.successes/stats.attempts*1000)/10:0;statsEl.textContent=`通算成績：挑戦 ${stats.attempts}回 ｜ 達成 ${stats.successes}回 ｜ 達成率 ${rate}%`;return rate;}
+ function tick(){reel.textContent=pick()}
+ function remaining(){return Math.max(0,stats.unlockAt-Date.now())}
+ function updateLock(){const left=remaining(); if(left<=0){start.disabled=spinning; if(!spinning && current) status.textContent='再抽選OK！STARTで次の運命へ。'; return;} start.disabled=true; const sec=Math.ceil(left/1000),m=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0'); if(!spinning) status.textContent=`再抽選まで ${m}:${ss}。ミッション達成で即解除！`; setTimeout(updateLock,1000);}
+ function begin(){if(spinning||remaining()>0)return;mission.classList.remove('show');clearInterval(countdown);clearTimeout(finishTimer);spinning=true;stats.attempts++;save();renderStats();start.disabled=true;stop.disabled=false;status.textContent='回転中！好きなタイミングでSTOP！';reel.classList.add('spinning');spinTimer=setInterval(tick,55)}
+ function halt(){if(!spinning)return;spinning=false;clearInterval(spinTimer);stop.disabled=true;status.textContent='減速中……';reel.classList.remove('spinning'); const modes=['normal','bounce','near','double','long','accelerate'];const mode=modes[Math.floor(Math.random()*modes.length)];let steps=mode==='long'?15:mode==='double'?12:9,i=0;function glide(){tick();i++;if(mode==='bounce'&&i===steps-2){reel.textContent=current||pick();finishTimer=setTimeout(glide,180);return}if(mode==='near'&&i===steps-1){reel.textContent=pick();finishTimer=setTimeout(glide,420);return}if(i<steps){let d=mode==='accelerate'?Math.max(45,190-i*10):65+i*22;finishTimer=setTimeout(glide,d)}else{current=pick();reel.textContent=current;stats.unlockAt=Date.now()+300000;save();start.disabled=true;status.textContent=`決定！「${current}んこ」！！`;machine.classList.remove('flash');void machine.offsetWidth;machine.classList.add('flash');mission.classList.add('show');mission.scrollIntoView({behavior:'smooth',block:'nearest'});beginCountdown();updateLock()}}glide()}
+ function beginCountdown(){deadline=Date.now()+300000;updateTimer();countdown=setInterval(updateTimer,250)}
+ function updateTimer(){let left=Math.max(0,deadline-Date.now()),sec=Math.ceil(left/1000),m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');timerEl.textContent=m+':'+s;timerEl.classList.toggle('urgent',left<60000);if(left<=0){clearInterval(countdown);status.textContent='ミッション時間終了！X投稿は続行できます。'}}
+ function loadFile(file){if(!file)return;if(!file.type.startsWith('image/')){alert('画像ファイルを選んでね');return}selectedFile=file;preview.src=URL.createObjectURL(file);preview.classList.add('visible');post.disabled=false}
+ document.getElementById('camera').addEventListener('change',e=>loadFile(e.target.files[0]));document.getElementById('gallery').addEventListener('change',e=>loadFile(e.target.files[0]));start.addEventListener('click',begin);stop.addEventListener('click',halt);
+ post.addEventListener('click',()=>{if(!current)return;const rate=renderStats();const text=`今日の運命は「${current}んこ」！\n通算達成率：${rate}%\n#んこルーレット`;window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');stats.successes++;stats.unlockAt=0;save();renderStats();post.disabled=true;status.textContent='X投稿画面を開いたよ！投稿したら今回のミッション達成🎉 STARTも解除！';start.disabled=false;});
+ renderStats();updateLock();
+})();
+</script>
+</body>
+</html>
